@@ -23,12 +23,14 @@ const newTab = { target: "_blank", rel: "noopener noreferrer" };
 const newTabHint = <span className="sr-only"> (s’ouvre dans un nouvel onglet)</span>;
 
 /** « Ajouter à mon agenda », « Partager » and the Facebook event, shown under the event description. */
-export function EventActions({ event }: { event: VeganEvent }) {
+export function EventActions({ event, past = false }: { event: VeganEvent; past?: boolean }) {
   const url = absoluteUrl(event.href);
   const text = `${event.title} : ${formatDay(event)}, ${formatHours(event)}, ${event.place}.${event.isFree ? " Entrée gratuite !" : ""}`;
 
   return (
     <div className="flex flex-col gap-2 lg:gap-0">
+      {/* Nothing to add to a calendar once the event is over. */}
+      {past ? null : (
       <Row label="Ajouter à mon agenda">
         <a href={googleCalendarUrl(event)} {...newTab} className={linkClass}>
           <CalendarPlus className={iconClass} aria-hidden="true" />
@@ -41,7 +43,8 @@ export function EventActions({ event }: { event: VeganEvent }) {
           <span className="sr-only"> et autres agendas (fichier .ics)</span>
         </a>
       </Row>
-      <Row label="Partager l’événement">
+      )}
+      <Row label={past ? "Partager la page" : "Partager l’événement"}>
         <CopyLinkButton
           url={url}
           label="Partager"
@@ -61,7 +64,7 @@ export function EventActions({ event }: { event: VeganEvent }) {
         </CopyLinkButton>
       </Row>
       {event.facebookUrl && (
-        <Row label="Suivre l’événement">
+        <Row label={past ? "Revoir l’événement" : "Suivre l’événement"}>
           <a href={withUtmSource(event.facebookUrl)} {...newTab} className={linkClass}>
             <Facebook className={iconClass} aria-hidden="true" />
             Événement Facebook

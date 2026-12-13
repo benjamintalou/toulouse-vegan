@@ -66,6 +66,26 @@ export const contactOrganization: Organization = tagOutgoingLinks({
   ],
 });
 
+/** Runs the Mini Marché Vegan; also the organizer of its events. */
+export const miniMarcheOrganization: Organization = tagOutgoingLinks({
+  name: "Mini Marché Vegan Toulouse",
+  description: "Le mini marché vegan de Toulouse",
+  links: [
+    {
+      platform: "web",
+      href: "https://marche-vegan-toulouse.com/boutique/index.php",
+    },
+    {
+      platform: "facebook",
+      href: "https://www.facebook.com/MarcheVeganToulouse",
+    },
+    {
+      platform: "instagram",
+      href: "https://www.instagram.com/mini_marche_vegan_toulouse",
+    },
+  ],
+});
+
 const rawGroups: OrganizationGroup[] = [
   {
     id: "restaurants",
@@ -121,20 +141,7 @@ const rawGroups: OrganizationGroup[] = [
       description: "Écrivez-nous pour qu'il apparaisse sur cette page.",
     },
     organizations: [
-      {
-        name: "Mini Marché Vegan Toulouse",
-        description: "Le mini marché vegan de Toulouse",
-        links: [
-          {
-            platform: "facebook",
-            href: "https://www.facebook.com/MarcheVeganToulouse",
-          },
-          {
-            platform: "instagram",
-            href: "https://www.instagram.com/mini_marche_vegan_toulouse",
-          },
-        ],
-      },
+      miniMarcheOrganization,
     ],
   },
   {

@@ -1,16 +1,23 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, History } from "lucide-react";
 import { EventBand } from "@/components/event-band";
 import { GroupCalloutCard } from "@/components/group-callout-card";
 import { OrganizationCard } from "@/components/organization-card";
-import { getUpcomingEvents } from "@/lib/events";
+import { getPastEvents, getUpcomingEvents, pastEventsHref } from "@/lib/events";
 import { groups } from "@/lib/links";
 import background from "@/public/background.png";
 
-// Re-render daily so past events drop off the home page on their own.
-export const revalidate = 86400;
+// Re-render hourly so past events drop off the home page on their own.
+export const revalidate = 3600;
+
+/** The « Marchés et événements » group, which also links to the past events. */
+const eventsGroupId = "marches";
 
 export default function HomePage() {
-  const upcomingEvents = getUpcomingEvents();
+  const now = new Date();
+  const upcomingEvents = getUpcomingEvents(now);
+  const hasPastEvents = getPastEvents(now).length > 0;
 
   return (
     <>
@@ -51,7 +58,7 @@ export default function HomePage() {
         <section
           id="evenements"
           aria-label="Événements à venir"
-          className="border-t-6 border-accent bg-event text-event-foreground"
+          className="divide-y divide-event-foreground/15 border-t-6 border-accent bg-event text-event-foreground"
         >
           {upcomingEvents.map((event) => (
             <EventBand key={event.href} event={event} />
@@ -67,14 +74,26 @@ export default function HomePage() {
             aria-labelledby={`${group.id}-title`}
             className="flex flex-col gap-6"
           >
-            <div>
-              <p className="flex items-center gap-2 text-sm font-bold tracking-wider text-primary uppercase">
-                <span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />
-                {group.label}
-              </p>
-              <h2 id={`${group.id}-title`} className="font-display mt-1.5 text-3xl sm:text-4xl">
-                {group.theme}
-              </h2>
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+              <div>
+                <p className="flex items-center gap-2 text-sm font-bold tracking-wider text-primary uppercase">
+                  <span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />
+                  {group.label}
+                </p>
+                <h2 id={`${group.id}-title`} className="font-display mt-1.5 text-3xl sm:text-4xl">
+                  {group.theme}
+                </h2>
+              </div>
+              {group.id === eventsGroupId && hasPastEvents ? (
+                <Link
+                  href={pastEventsHref}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <History className="size-4 shrink-0" aria-hidden="true" />
+                  Voir les événements passés
+                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                </Link>
+              ) : null}
             </div>
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {group.organizations.map((organization) => (

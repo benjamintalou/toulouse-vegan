@@ -8,8 +8,11 @@ export const icsHref = (event: VeganEvent) => `${event.href}/agenda.ics`;
 const utcStamp = (date: Date) =>
   date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
-const venue = ({ location }: VeganEvent) =>
-  `${location.name}, ${location.postalCode} ${location.city}`;
+/** « Les Pavillons Sauvages, 45 rue de Chaussas, 31200 Toulouse » */
+export const venue = ({ location }: VeganEvent) =>
+  [location.name, location.streetAddress, `${location.postalCode} ${location.city}`]
+    .filter(Boolean)
+    .join(", ");
 
 const details = (event: VeganEvent) =>
   `${plainText(event.intro)}${event.isFree ? " Entrée gratuite." : ""}\n\n${absoluteUrl(event.href)}`;
@@ -78,3 +81,16 @@ export const toIcs = (event: VeganEvent, now = new Date()) =>
   ]
     .map(fold)
     .join("\r\n");
+
+/** The `.ics` file as a response, for the `agenda.ics` route next to each event page. */
+export const icsResponse = (event: VeganEvent) =>
+  new Response(toIcs(event), {
+    headers: {
+      "Content-Type": "text/calendar; charset=utf-8",
+      // `inline` lets iOS offer « Ajouter au calendrier » straight away; desktop browsers download it.
+      "Content-Disposition": `inline; filename="${event.href.replace(/^\//, "")}.ics"`,
+      // The event page is the one to index, not this file.
+      "X-Robots-Tag": "noindex",
+      "Cache-Control": "public, max-age=3600",
+    },
+  });

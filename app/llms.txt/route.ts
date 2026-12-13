@@ -1,19 +1,37 @@
-import { events, formatDay, formatHours } from "@/lib/events";
+import {
+  formatDay,
+  formatHours,
+  getPastEvents,
+  getUpcomingEvents,
+  pastEventsHref,
+  plainText,
+  type VeganEvent,
+} from "@/lib/events";
 import { contactOrganization, groups } from "@/lib/links";
 import { absoluteUrl, siteDescription, siteName } from "@/lib/site";
 
-// Regenerate daily so the events section follows the home page.
-export const revalidate = 86400;
+// Regenerate hourly so the events sections follow the home page.
+export const revalidate = 3600;
+
+const programme = (event: VeganEvent) =>
+  event.highlights.length > 0
+    ? ` Au programme : ${event.highlights.map((h) => h[0].toLowerCase() + h.slice(1)).join(" ; ")}.`
+    : "";
 
 /**
  * `/llms.txt` — a Markdown summary of the site for AI assistants, following
  * https://llmstxt.org. Built from the same data as the pages so it never drifts.
  */
 export function GET() {
-  const eventLines = events.flatMap((event) => [
+  const now = new Date();
+  const eventLines = getUpcomingEvents(now).flatMap((event) => [
     `- [${event.title}](${absoluteUrl(event.href)}) : ${formatDay(event)}, ${formatHours(event)}, ${event.place}.${event.isFree ? " Entrée gratuite." : ""}`,
-    `  ${event.intro} Au programme : ${event.highlights.map((h) => h[0].toLowerCase() + h.slice(1)).join(" ; ")}.`,
+    `  ${plainText(event.intro + programme(event))}`,
   ]);
+  const pastEventLines = getPastEvents(now).map(
+    (event) =>
+      `- [${event.title}](${absoluteUrl(event.href)}) : événement terminé, il s’est tenu le ${formatDay(event)}, ${event.place}.`,
+  );
 
   const groupSections = groups.map((group) => {
     const lines = group.organizations.map((organization) => {
@@ -39,6 +57,9 @@ export function GET() {
     "",
     ...(eventLines.length ? eventLines : ["- Aucun événement annoncé pour le moment."]),
     "",
+    ...(pastEventLines.length
+      ? [`## [Événements passés](${absoluteUrl(pastEventsHref)})`, "", ...pastEventLines, ""]
+      : []),
     ...groupSections.flatMap((section) => [section, ""]),
     "## Contact",
     "",
