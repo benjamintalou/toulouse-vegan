@@ -78,10 +78,6 @@ export default function PastEventsPage() {
         <h1 className="font-display mt-1.5 text-3xl text-balance sm:text-4xl lg:text-5xl">
           {title}
         </h1>
-        <p className="mt-3 max-w-2xl text-lg text-pretty text-muted-foreground">
-          Ces événements sont terminés. Leurs pages restent en ligne pour garder une trace
-          du programme.
-        </p>
       </header>
 
       {pastEvents.length > 0 ? (
