@@ -192,6 +192,18 @@ const rawGroups: OrganizationGroup[] = [
           },
         ],
       },
+      {
+        name: "Veganao",
+        description:
+          "Application mobile pour rencontrer d'autres véganes, s'entraider et participer à des événements près de chez vous",
+        icon: Smartphone,
+        links: [
+          {
+            platform: "web",
+            href: "https://veganao.com/",
+          },
+        ],
+      },
     ],
   },
   {
