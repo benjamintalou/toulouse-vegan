@@ -202,6 +202,10 @@ const rawGroups: OrganizationGroup[] = [
             platform: "web",
             href: "https://veganao.com/",
           },
+          {
+            platform: "instagram",
+            href: "https://www.instagram.com/veganao.app/",
+          },
         ],
       },
     ],
